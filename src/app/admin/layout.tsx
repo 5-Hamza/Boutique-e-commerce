@@ -1,0 +1,39 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getSession } from "@/lib/auth";
+
+export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+  const session = await getSession();
+  if (!session?.user) redirect("/connexion?callbackUrl=/admin");
+  if (session.user.role !== "ADMIN") {
+    return (
+      <div className="space-y-3">
+        <h1 className="text-2xl font-semibold">Accès refusé</h1>
+        <p className="text-muted-foreground">Cette zone est réservée aux administrateurs.</p>
+        <Link href="/" className="text-primary underline-offset-4 hover:underline">
+          Retour au catalogue
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-3xl font-semibold">Administration</h1>
+        <nav className="flex gap-3 text-sm" aria-label="Navigation administration">
+          <Link href="/admin" className="hover:underline">
+            Tableau de bord
+          </Link>
+          <Link href="/admin/produits" className="hover:underline">
+            Produits
+          </Link>
+          <Link href="/admin/commandes" className="hover:underline">
+            Commandes
+          </Link>
+        </nav>
+      </div>
+      {children}
+    </div>
+  );
+}

@@ -1,5 +1,6 @@
 "use server";
 
+import { updateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { getAppUrl } from "@/lib/constants";
@@ -135,6 +136,7 @@ export async function createCheckoutSession(input: unknown): Promise<CheckoutRes
       data: { stripeSessionId: session.id },
     });
 
+    updateTag("catalog");
     return { ok: true, url: session.url };
   } catch (error) {
     await cancelPendingOrder(order.id, user.id);

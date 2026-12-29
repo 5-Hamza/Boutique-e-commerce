@@ -4,8 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import { Menu, ShoppingBag, User } from "lucide-react";
-import { useEffect, useState } from "react";
 import { APP_NAME } from "@/lib/constants";
+import { useIsClient } from "@/lib/use-is-client";
 import { useCartStore } from "@/store/cart";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
@@ -33,10 +33,7 @@ export function Header() {
   const pathname = usePathname();
   const { data: session } = useSession();
   const count = useCartStore((s) => s.items.reduce((n, i) => n + i.quantity, 0));
-  const [mounted, setMounted] = useState(false);
-
-  // Évite un écart d'hydratation : le panier vient du localStorage
-  useEffect(() => setMounted(true), []);
+  const mounted = useIsClient();
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur">

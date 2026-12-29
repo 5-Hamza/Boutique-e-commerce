@@ -1,10 +1,13 @@
 import type { MetadataRoute } from "next";
+import { cacheLife, cacheTag } from "next/cache";
 import { getAllProductSlugs } from "@/lib/catalog";
 import { getAppUrl } from "@/lib/constants";
 
-export const dynamic = "force-dynamic";
-
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("catalog");
+
   const base = getAppUrl();
   const products = await getAllProductSlugs();
 

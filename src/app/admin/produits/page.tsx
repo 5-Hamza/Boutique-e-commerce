@@ -1,9 +1,12 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { requireAdmin, requireAdminPage } from "@/lib/auth";
 import { formatPrice, toNumber } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { DeleteProductButton } from "@/components/admin/delete-product-button";
+import { PageFallback } from "@/components/layout/page-fallback";
 import {
   Table,
   TableBody,
@@ -15,7 +18,11 @@ import {
 
 export const metadata = { title: "Produits admin" };
 
-export default async function AdminProductsPage() {
+async function AdminProductsContent() {
+  const admin = await requireAdminPage();
+  if (!admin) return null;
+  await requireAdmin();
+
   const products = await prisma.product.findMany({
     include: { category: true, variants: true },
     orderBy: { name: "asc" },
@@ -66,5 +73,13 @@ export default async function AdminProductsPage() {
         </TableBody>
       </Table>
     </div>
+  );
+}
+
+export default function AdminProductsPage() {
+  return (
+    <Suspense fallback={<PageFallback />}>
+      <AdminProductsContent />
+    </Suspense>
   );
 }

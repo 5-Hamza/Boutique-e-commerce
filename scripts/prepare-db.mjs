@@ -1,7 +1,7 @@
 /**
- * Apply Prisma migrations and seed the published Postgres database.
- * Skips when DATABASE_URL is unset so local/framework builds still pass.
- * Never logs the connection string.
+ * Applique les migrations Prisma et alimente la base Postgres publiée.
+ * Ignore l'étape si DATABASE_URL est absent, pour que les builds locaux
+ * ou framework passent encore. Ne journalise jamais la chaîne de connexion.
  */
 import { spawnSync } from "node:child_process";
 

@@ -1,11 +1,11 @@
+import { Suspense } from "react";
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { getSession } from "@/lib/auth";
+import { requireAdmin, requireAdminPage } from "@/lib/auth";
+import { PageFallback } from "@/components/layout/page-fallback";
 
-export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const session = await getSession();
-  if (!session?.user) redirect("/connexion?callbackUrl=/admin");
-  if (session.user.role !== "ADMIN") {
+async function AdminGate({ children }: { children: React.ReactNode }) {
+  const admin = await requireAdminPage();
+  if (!admin) {
     return (
       <div className="space-y-3">
         <h1 className="text-2xl font-semibold">Accès refusé</h1>
@@ -16,6 +16,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       </div>
     );
   }
+  await requireAdmin();
 
   return (
     <div className="space-y-6">
@@ -35,5 +36,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       </div>
       {children}
     </div>
+  );
+}
+
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <Suspense fallback={<PageFallback label="Chargement de l'administration…" />}>
+      <AdminGate>{children}</AdminGate>
+    </Suspense>
   );
 }

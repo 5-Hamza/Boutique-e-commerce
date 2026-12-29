@@ -4,7 +4,7 @@ export async function register() {
     try {
       await ensureAuthSecret();
     } catch {
-      // The first authenticated request retries; build can run without a database.
+      // La première requête authentifiée réessaie ; le build peut tourner sans base.
     }
   }
 }

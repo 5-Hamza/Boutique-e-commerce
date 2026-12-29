@@ -1,7 +1,12 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Cache Components + Partial Prefetching (recommandés à partir de Next.js 16.4)
+  cacheComponents: true,
+  partialPrefetching: true,
   experimental: {
-    instrumentationHook: true,
+    // Optimiseur d'images memory-safe (Next.js 16.5). Peut être ignoré
+    // si la plateforme fournit déjà l'optimisation d'images.
+    imgOptSafeMode: true,
   },
   images: {
     // Images catalogue hébergées sur Unsplash (données de démo)

@@ -1,10 +1,32 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
 import { cancelPendingOrder, fulfillPaidOrder } from "@/lib/orders";
+import { getStripe } from "@/lib/stripe";
 import { orderStatusSchema } from "@/lib/validations";
+
+async function confirmStripePayment(order: {
+  stripeSessionId: string | null;
+}): Promise<string | null> {
+  const stripe = getStripe();
+  if (!stripe) {
+    throw new Error("Le paiement Stripe n'est pas configuré.");
+  }
+  if (!order.stripeSessionId) {
+    throw new Error("Cette commande n'a pas de paiement Stripe à vérifier.");
+  }
+
+  const session = await stripe.checkout.sessions.retrieve(order.stripeSessionId);
+  if (session.payment_status !== "paid") {
+    throw new Error("Le paiement de cette commande n'est pas confirmé.");
+  }
+
+  return typeof session.payment_intent === "string"
+    ? session.payment_intent
+    : (session.payment_intent?.id ?? null);
+}
 
 const ALLOWED_TRANSITIONS: Record<string, string[]> = {
   PENDING: ["PAID", "CANCELLED"],
@@ -41,7 +63,8 @@ export async function updateOrderStatus(formData: FormData): Promise<void> {
   }
 
   if (parsed.data.status === "PAID") {
-    await fulfillPaidOrder(order.id);
+    const paymentId = await confirmStripePayment(order);
+    await fulfillPaidOrder(order.id, paymentId);
   } else if (parsed.data.status === "CANCELLED") {
     await cancelPendingOrder(order.id);
   } else {
@@ -53,4 +76,5 @@ export async function updateOrderStatus(formData: FormData): Promise<void> {
 
   revalidatePath("/admin/commandes");
   revalidatePath("/compte/commandes");
+  updateTag("catalog");
 }

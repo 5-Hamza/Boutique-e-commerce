@@ -1,6 +1,6 @@
 # Atelier — boutique e-commerce
 
-Application e-commerce complète en **Next.js 14** (App Router), TypeScript strict, Prisma, PostgreSQL, NextAuth et Stripe (mode test).
+Application e-commerce complète en **Next.js 16.5.2** (App Router, Turbopack, Cache Components), React 19.3, TypeScript strict, Prisma, PostgreSQL, NextAuth et Stripe (mode test).
 
 ## Fonctionnalités
 
@@ -16,7 +16,7 @@ Application e-commerce complète en **Next.js 14** (App Router), TypeScript stri
 
 ## Prérequis
 
-- Node.js 18+
+- Node.js 20.9+
 - PostgreSQL 14+
 - Compte Stripe **test** (optionnel pour parcourir le catalogue ; obligatoire pour payer)
 
@@ -75,9 +75,10 @@ Carte de test : `4242 4242 4242 4242`, date future, CVC quelconque.
 
 ## Scripts
 
-- `npm run dev` — serveur de développement
-- `npm run build` — build de production
+- `npm run dev` — serveur de développement (Turbopack)
+- `npm run build` — build de production (Turbopack)
 - `npm run start` — serveur de production
+- `npm run lint` — ESLint
 - `npm run db:setup` — migrations + seed
 - `npm run db:studio` — Prisma Studio
 

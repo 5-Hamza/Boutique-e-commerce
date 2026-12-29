@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
@@ -5,18 +6,20 @@ import { syncCheckoutSession } from "@/lib/orders";
 import { formatPrice, toNumber } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { ClearCart } from "@/components/checkout/clear-cart";
+import { PageFallback } from "@/components/layout/page-fallback";
 
 export const metadata = { title: "Commande confirmée" };
 
-export default async function CheckoutSuccessPage({
+async function CheckoutSuccessContent({
   searchParams,
 }: {
-  searchParams: { session_id?: string };
+  searchParams: Promise<{ session_id?: string }>;
 }) {
   const session = await getSession();
   if (!session?.user) redirect("/connexion");
 
-  const sessionId = searchParams.session_id;
+  const params = await searchParams;
+  const sessionId = params.session_id;
   const order = sessionId ? await syncCheckoutSession(sessionId, session.user.id) : null;
 
   return (
@@ -36,5 +39,17 @@ export default async function CheckoutSuccessPage({
         <Link href="/compte/commandes">Voir mes commandes</Link>
       </Button>
     </div>
+  );
+}
+
+export default function CheckoutSuccessPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ session_id?: string }>;
+}) {
+  return (
+    <Suspense fallback={<PageFallback />}>
+      <CheckoutSuccessContent searchParams={searchParams} />
+    </Suspense>
   );
 }

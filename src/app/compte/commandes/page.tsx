@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -5,10 +6,11 @@ import { formatDate, formatPrice, toNumber } from "@/lib/format";
 import { ORDER_STATUS_LABELS } from "@/lib/constants";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PageFallback } from "@/components/layout/page-fallback";
 
 export const metadata = { title: "Mes commandes" };
 
-export default async function OrdersPage() {
+async function OrdersContent() {
   const session = await getSession();
   if (!session?.user) redirect("/connexion?callbackUrl=/compte/commandes");
 
@@ -47,5 +49,13 @@ export default async function OrdersPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function OrdersPage() {
+  return (
+    <Suspense fallback={<PageFallback />}>
+      <OrdersContent />
+    </Suspense>
   );
 }

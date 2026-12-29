@@ -1,10 +1,12 @@
 import { Suspense } from "react";
 import { CatalogView } from "@/components/shop/catalog-view";
 import { CatalogSkeleton } from "@/components/shop/catalog-skeleton";
-import { getCategories, getPublishedProducts } from "@/lib/catalog";
-
-// Le catalogue lit la base : pas de page figée au build.
-export const dynamic = "force-dynamic";
+import {
+  getCategories,
+  getLiveCatalogStock,
+  getPublishedProducts,
+  withLiveCatalogStock,
+} from "@/lib/catalog";
 
 export const metadata = {
   title: "Catalogue",
@@ -12,12 +14,18 @@ export const metadata = {
 };
 
 async function Catalog() {
-  const [products, categories] = await Promise.all([
+  const [cachedProducts, categories, liveStock] = await Promise.all([
     getPublishedProducts(),
     getCategories(),
+    getLiveCatalogStock(),
   ]);
 
-  return <CatalogView products={products} categories={categories} />;
+  return (
+    <CatalogView
+      products={withLiveCatalogStock(cachedProducts, liveStock)}
+      categories={categories}
+    />
+  );
 }
 
 export default function HomePage() {

@@ -1,14 +1,22 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { requireAdmin, requireAdminPage } from "@/lib/auth";
 import { toNumber } from "@/lib/format";
 import { ProductForm } from "@/components/admin/product-form";
+import { PageFallback } from "@/components/layout/page-fallback";
 
 export const metadata = { title: "Modifier le produit" };
 
-export default async function EditProductPage({ params }: { params: { id: string } }) {
+async function EditProductContent({ params }: { params: Promise<{ id: string }> }) {
+  const admin = await requireAdminPage();
+  if (!admin) return null;
+  await requireAdmin();
+
+  const { id } = await params;
   const [product, categories] = await Promise.all([
     prisma.product.findUnique({
-      where: { id: params.id },
+      where: { id },
       include: { variants: true },
     }),
     prisma.category.findMany({ orderBy: { name: "asc" } }),
@@ -46,5 +54,13 @@ export default async function EditProductPage({ params }: { params: { id: string
         }}
       />
     </div>
+  );
+}
+
+export default function EditProductPage({ params }: { params: Promise<{ id: string }> }) {
+  return (
+    <Suspense fallback={<PageFallback />}>
+      <EditProductContent params={params} />
+    </Suspense>
   );
 }

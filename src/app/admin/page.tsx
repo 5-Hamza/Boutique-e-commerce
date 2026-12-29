@@ -1,9 +1,16 @@
+import { Suspense } from "react";
 import { prisma } from "@/lib/prisma";
+import { requireAdmin, requireAdminPage } from "@/lib/auth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PageFallback } from "@/components/layout/page-fallback";
 
 export const metadata = { title: "Administration" };
 
-export default async function AdminHomePage() {
+async function AdminHomeContent() {
+  const admin = await requireAdminPage();
+  if (!admin) return null;
+  await requireAdmin();
+
   const [products, orders, customers] = await Promise.all([
     prisma.product.count(),
     prisma.order.count(),
@@ -31,5 +38,13 @@ export default async function AdminHomePage() {
         <CardContent className="text-3xl font-semibold">{customers}</CardContent>
       </Card>
     </div>
+  );
+}
+
+export default function AdminHomePage() {
+  return (
+    <Suspense fallback={<PageFallback />}>
+      <AdminHomeContent />
+    </Suspense>
   );
 }

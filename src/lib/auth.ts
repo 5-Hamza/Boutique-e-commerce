@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import type { NextAuthOptions } from "next-auth";
 import { getServerSession } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
+import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { ensureAuthSecret } from "@/lib/auth-secret";
 import { loginSchema } from "@/lib/validations";
@@ -88,4 +89,20 @@ export async function requireAdmin() {
     throw new Error("Accès réservé aux administrateurs.");
   }
   return user;
+}
+
+/**
+ * Garde des pages admin : à appeler avant toute lecture Prisma.
+ * Les visiteurs non connectés sont renvoyés vers la connexion.
+ * Un client connecté n'obtient aucune donnée ; le layout affiche le refus.
+ */
+export async function requireAdminPage() {
+  const session = await getSession();
+  if (!session?.user?.id) {
+    redirect("/connexion?callbackUrl=/admin");
+  }
+  if (session.user.role !== Role.ADMIN) {
+    return null;
+  }
+  return requireAdmin();
 }

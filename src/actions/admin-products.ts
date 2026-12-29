@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
 import { productSchema, variantInputSchema } from "@/lib/validations";
@@ -73,6 +73,7 @@ export async function createProduct(formData: FormData) {
 
   revalidatePath("/");
   revalidatePath("/admin/produits");
+  updateTag("catalog");
   return { ok: true as const };
 }
 
@@ -154,6 +155,8 @@ export async function updateProduct(productId: string, formData: FormData) {
   revalidatePath("/");
   revalidatePath(`/produits/${parsed.data.slug}`);
   revalidatePath("/admin/produits");
+  updateTag("catalog");
+  updateTag(`product-${parsed.data.slug}`);
   return { ok: true as const };
 }
 
@@ -171,5 +174,6 @@ export async function deleteProduct(productId: string) {
   }
   revalidatePath("/");
   revalidatePath("/admin/produits");
+  updateTag("catalog");
   return { ok: true as const };
 }

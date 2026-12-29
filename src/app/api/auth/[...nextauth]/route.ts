@@ -4,10 +4,10 @@ import { ensureAuthSecret } from "@/lib/auth-secret";
 
 async function handler(
   request: Request,
-  context: { params: { nextauth: string[] } },
+  context: { params: Promise<{ nextauth: string[] }> },
 ) {
   await ensureAuthSecret();
-  return NextAuth(authOptions)(request, context);
+  return NextAuth(authOptions)(request, { params: await context.params });
 }
 
 export { handler as GET, handler as POST };

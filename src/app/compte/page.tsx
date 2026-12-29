@@ -1,12 +1,14 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PageFallback } from "@/components/layout/page-fallback";
 
 export const metadata = { title: "Mon compte" };
 
-export default async function AccountPage() {
+async function AccountContent() {
   const session = await getSession();
   if (!session?.user) redirect("/connexion?callbackUrl=/compte");
 
@@ -35,5 +37,13 @@ export default async function AccountPage() {
         </CardContent>
       </Card>
     </div>
+  );
+}
+
+export default function AccountPage() {
+  return (
+    <Suspense fallback={<PageFallback />}>
+      <AccountContent />
+    </Suspense>
   );
 }

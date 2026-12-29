@@ -1,6 +1,9 @@
+import { Suspense } from "react";
 import { prisma } from "@/lib/prisma";
+import { requireAdmin, requireAdminPage } from "@/lib/auth";
 import { formatDate, formatPrice, toNumber } from "@/lib/format";
 import { OrderStatusForm } from "@/components/admin/order-status-form";
+import { PageFallback } from "@/components/layout/page-fallback";
 import {
   Table,
   TableBody,
@@ -12,7 +15,11 @@ import {
 
 export const metadata = { title: "Commandes admin" };
 
-export default async function AdminOrdersPage() {
+async function AdminOrdersContent() {
+  const admin = await requireAdminPage();
+  if (!admin) return null;
+  await requireAdmin();
+
   const orders = await prisma.order.findMany({
     include: { user: true, items: true },
     orderBy: { createdAt: "desc" },
@@ -50,5 +57,13 @@ export default async function AdminOrdersPage() {
         </Table>
       )}
     </div>
+  );
+}
+
+export default function AdminOrdersPage() {
+  return (
+    <Suspense fallback={<PageFallback />}>
+      <AdminOrdersContent />
+    </Suspense>
   );
 }

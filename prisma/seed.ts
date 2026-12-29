@@ -11,7 +11,7 @@ const img = (id: string) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=1200&q=80`;
 
 async function main() {
-  // Idempotent: never wipe orders, accounts, or catalog already in the database.
+  // Idempotent : ne jamais écraser commandes, comptes ou catalogue déjà en base.
   const existingProducts = await prisma.product.count();
   if (existingProducts > 0) {
     console.log("Seed: catalogue déjà présent, aucune modification.");

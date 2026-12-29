@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -5,10 +6,11 @@ import { AddressForm } from "@/components/account/address-form";
 import { DeleteAddressButton } from "@/components/account/delete-address-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { PageFallback } from "@/components/layout/page-fallback";
 
 export const metadata = { title: "Mes adresses" };
 
-export default async function AddressesPage() {
+async function AddressesContent() {
   const session = await getSession();
   if (!session?.user) redirect("/connexion?callbackUrl=/compte/adresses");
 
@@ -57,5 +59,13 @@ export default async function AddressesPage() {
         </CardContent>
       </Card>
     </div>
+  );
+}
+
+export default function AddressesPage() {
+  return (
+    <Suspense fallback={<PageFallback />}>
+      <AddressesContent />
+    </Suspense>
   );
 }

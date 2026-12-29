@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Providers } from "@/components/providers";
@@ -41,7 +42,9 @@ export default function RootLayout({
     <html lang="fr" suppressHydrationWarning>
       <body className={`${geistSans.variable} ${geistMono.variable} flex min-h-screen flex-col font-sans antialiased`}>
         <Providers>
-          <Header />
+          <Suspense fallback={<div className="h-16 border-b" />}>
+            <Header />
+          </Suspense>
           <main id="contenu" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
             {children}
           </main>

@@ -1,12 +1,14 @@
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { isStripeConfigured } from "@/lib/stripe";
 import { CheckoutForm } from "@/components/checkout/checkout-form";
+import { PageFallback } from "@/components/layout/page-fallback";
 
 export const metadata = { title: "Paiement" };
 
-export default async function CheckoutPage() {
+async function CheckoutContent() {
   const session = await getSession();
   if (!session?.user) redirect("/connexion?callbackUrl=/checkout");
 
@@ -32,5 +34,13 @@ export default async function CheckoutPage() {
         }))}
       />
     </div>
+  );
+}
+
+export default function CheckoutPage() {
+  return (
+    <Suspense fallback={<PageFallback label="Chargement du paiement…" />}>
+      <CheckoutContent />
+    </Suspense>
   );
 }

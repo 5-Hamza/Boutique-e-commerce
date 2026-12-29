@@ -1,11 +1,10 @@
 import { NextResponse } from "next/server";
 import { headers } from "next/headers";
+import { revalidateTag } from "next/cache";
 import { getStripe } from "@/lib/stripe";
 import { fulfillPaidOrder } from "@/lib/orders";
 
-export const runtime = "nodejs";
-
-/** Webhook Stripe : confirme le paiement et décrémente le stock. */
+/** Webhook Stripe : confirme le paiement. Le stock a déjà été réservé à la commande PENDING. */
 export async function POST(request: Request) {
   const stripe = getStripe();
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
@@ -18,7 +17,7 @@ export async function POST(request: Request) {
   }
 
   const body = await request.text();
-  const signature = headers().get("stripe-signature");
+  const signature = (await headers()).get("stripe-signature");
   if (!signature) {
     return NextResponse.json({ error: "Signature manquante." }, { status: 400 });
   }
@@ -39,6 +38,7 @@ export async function POST(request: Request) {
           ? session.payment_intent
           : session.payment_intent?.id;
       await fulfillPaidOrder(orderId, paymentId);
+      revalidateTag("catalog", "max");
     }
   }
 

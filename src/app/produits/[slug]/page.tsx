@@ -1,17 +1,22 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { AddToCart } from "@/components/shop/add-to-cart";
 import { ProductGallery } from "@/components/shop/product-gallery";
-import { getProductBySlug } from "@/lib/catalog";
+import { PageFallback } from "@/components/layout/page-fallback";
+import {
+  getLiveVariantStock,
+  getProductBySlug,
+  withLiveProductStock,
+} from "@/lib/catalog";
 import { APP_NAME, getAppUrl } from "@/lib/constants";
-import { formatPrice } from "@/lib/format";
+import { formatPrice, serializeJsonLd } from "@/lib/format";
 
-export const dynamic = "force-dynamic";
-
-type Props = { params: { slug: string } };
+type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const product = await getProductBySlug(params.slug);
+  const { slug } = await params;
+  const product = await getProductBySlug(slug);
   if (!product) return { title: "Produit introuvable" };
   return {
     title: product.name,
@@ -24,9 +29,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function ProductPage({ params }: Props) {
-  const product = await getProductBySlug(params.slug);
-  if (!product) notFound();
+async function ProductContent({ params }: Props) {
+  const { slug } = await params;
+  const cached = await getProductBySlug(slug);
+  if (!cached) notFound();
+
+  const product = withLiveProductStock(cached, await getLiveVariantStock(cached.id));
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -51,7 +59,7 @@ export default async function ProductPage({ params }: Props) {
     <article className="grid gap-8 lg:grid-cols-2">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
       <ProductGallery images={product.images} name={product.name} />
       <div className="space-y-4">
@@ -62,5 +70,13 @@ export default async function ProductPage({ params }: Props) {
         <AddToCart product={product} />
       </div>
     </article>
+  );
+}
+
+export default function ProductPage({ params }: Props) {
+  return (
+    <Suspense fallback={<PageFallback label="Chargement du produit…" />}>
+      <ProductContent params={params} />
+    </Suspense>
   );
 }

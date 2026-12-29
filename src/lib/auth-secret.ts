@@ -4,10 +4,11 @@ import { prisma } from "@/lib/prisma";
 const SECRET_NAME = "NEXTAUTH_SECRET";
 
 /**
- * NextAuth needs a stable secret. Prefer an explicit env value (local/dev).
- * On the published host the platform does not accept this as a user secret,
- * so generate one on first use and persist it in Postgres.
- * Never fall back to a fixed value, and never log the secret.
+ * NextAuth a besoin d'un secret stable. On préfère une variable d'environnement
+ * explicite (local / développement). Sur l'hébergement publié, la plateforme
+ * n'accepte pas ce secret utilisateur : on en génère un à la première utilisation
+ * et on le persiste dans Postgres.
+ * Ne jamais retomber sur une valeur fixe, et ne jamais journaliser le secret.
  */
 export async function ensureAuthSecret(): Promise<string> {
   const fromEnv = process.env.NEXTAUTH_SECRET?.trim() ?? "";

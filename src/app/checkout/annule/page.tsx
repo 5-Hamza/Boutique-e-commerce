@@ -1,18 +1,21 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { getSession } from "@/lib/auth";
 import { cancelPendingOrder } from "@/lib/orders";
+import { PageFallback } from "@/components/layout/page-fallback";
 
 export const metadata = { title: "Paiement annulé" };
 
-export default async function CheckoutCancelPage({
+async function CheckoutCancelContent({
   searchParams,
 }: {
-  searchParams: { order_id?: string };
+  searchParams: Promise<{ order_id?: string }>;
 }) {
   const session = await getSession();
-  if (session?.user?.id && searchParams.order_id) {
-    await cancelPendingOrder(searchParams.order_id, session.user.id);
+  const params = await searchParams;
+  if (session?.user?.id && params.order_id) {
+    await cancelPendingOrder(params.order_id, session.user.id);
   }
 
   return (
@@ -28,5 +31,17 @@ export default async function CheckoutCancelPage({
         </Button>
       </div>
     </div>
+  );
+}
+
+export default function CheckoutCancelPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ order_id?: string }>;
+}) {
+  return (
+    <Suspense fallback={<PageFallback />}>
+      <CheckoutCancelContent searchParams={searchParams} />
+    </Suspense>
   );
 }
